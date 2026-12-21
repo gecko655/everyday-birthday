@@ -28,7 +28,7 @@ The workflow runs daily at 00:01 JST (15:01 UTC) to update the Twitter birthday.
 cp secrets.env.tpl secrets.env
 vi secrets.env
 bun install
-(export $(cat secrets.env) && bun index)
+(export $(cat secrets.env) && bun run compile && bun run index)
 ```
 
 ## Development
