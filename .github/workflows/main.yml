@@ -17,6 +17,8 @@ jobs:
         run: bun install
       - name: disable Ubuntu's security feature
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+      - name: compile
+        run: bun compile
       - name: run (retry at most 3 times including 1st try)
         run: bun index || (sleep 60 && bun index) || (sleep 60 && bun index)
         env:

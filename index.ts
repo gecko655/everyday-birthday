@@ -15,6 +15,7 @@ const AUTH_TOKEN = process.env.AUTH_TOKEN!;
 const utcOffset = process.env.UTC_OFFSET || "UTC+9"; // default to 'JST'
 
 const date = DateTime.now().setZone(utcOffset);
+const currentYear = date.year;
 const month = String(date.month);
 const day = String(date.day);
 
@@ -49,34 +50,59 @@ if (!DateTime.fromISO(getISOFormat(year, month, day)).isValid) {
     console.log(`Open profile setting page`);
 
     await page.goto(`https://twitter.com/settings/profile`);
-    await page.waitForSelector("button[data-testid=pivot]");
-    await page.click("button[data-testid=pivot]");
-    await page.waitForSelector("button[data-testid=confirmationSheetConfirm]");
-    await page.click("button[data-testid=confirmationSheetConfirm]");
+    await page.waitForSelector(
+      '[data-slot="xds-modal-scroller"] button:has(svg[data-icon="icon-calendar"])',
+    );
+    await new Promise((r) => setTimeout(r, 3000)); // 適当に待つ
+    await page.click(
+      '[data-slot="xds-modal-scroller"] button:has(svg[data-icon="icon-calendar"])',
+    );
+    await page.waitForSelector(
+      'div[data-slot="xds-modal-footer-actions"] button[data-autofocus="true"]',
+    );
+    await page.click(
+      'div[data-slot="xds-modal-footer-actions"] button[data-autofocus="true"]',
+    );
 
     console.log(
       `Setting ${twitterID}'s birthday to ${getISOFormat(year, month, day)}`,
     );
 
-    await page.waitForSelector(
-      "select[data-testid=ProfileBirthdate_Year_Selector]",
+    const mdyButtons = await page.$$('button[role="combobox"]');
+    for (const el of mdyButtons) {
+      await el.click();
+    }
+
+    console.log("Selecting day");
+    const dOption = await page.$(
+      `[data-slot="xds-select-list"]:has(> :nth-child(31):last-child) [role="option"]:nth-child(${day})`,
     );
-    await page.select("select[data-testid=ProfileBirthdate_Day_Selector]", day);
-    await page.select(
-      "select[data-testid=ProfileBirthdate_Month_Selector]",
-      month,
+    await dOption?.evaluate((el) => (el as HTMLElement).click());
+    console.log("Selecting month");
+    const mOption = await page.$(
+      `[data-slot="xds-select-list"]:has(> :nth-child(12):last-child) [role="option"]:nth-child(${month})`,
     );
-    await page.select(
-      "select[data-testid=ProfileBirthdate_Year_Selector]",
-      year,
+    await mOption?.evaluate((el) => (el as HTMLElement).click());
+    console.log("Selecting year");
+    const yOption = await page.$(
+      `[data-slot="xds-select-list"]:has(> :nth-child(33)) [role="option"]:nth-child(${currentYear - Number(year) + 1})`,
     );
+    await yOption?.evaluate((el) => (el as HTMLElement).click());
+
+    await new Promise((r) => setTimeout(r, 3000)); // 適当に待つ
 
     console.log(`Save birthday`);
-
-    await page.click("button[data-testid=Profile_Save_Button]");
-    await page.waitForSelector("button[data-testid=confirmationSheetConfirm]");
-    await page.click("button[data-testid=confirmationSheetConfirm]");
-    await new Promise((r) => setTimeout(r, 4000)); // 適当に待つ
+    await page.click(
+      '[data-edit-profile-bar="true"] button:nth-child(3):last-child',
+    );
+    await page.waitForSelector(
+      'div[data-slot="xds-modal-footer-actions"] button[data-autofocus="true"]',
+    );
+    await page.click(
+      'div[data-slot="xds-modal-footer-actions"] button[data-autofocus="true"]',
+      { checkCoverage: false },
+    );
+    await new Promise((r) => setTimeout(r, 3000)); // 適当に待つ
 
     console.log("done!");
   } finally {

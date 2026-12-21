@@ -4,7 +4,8 @@
   "description": "Launch Twitter balloons everyday",
   "main": "index.ts",
   "scripts": {
-    "index": "tsx index.ts",
+    "compile": "tsc",
+    "run": "node dist/index.js",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "biome lint .",
