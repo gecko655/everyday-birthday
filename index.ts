@@ -34,7 +34,7 @@ if (!DateTime.fromISO(getISOFormat(year, month, day)).isValid) {
 
 (async () => {
   const browser = await puppeteer.launch({
-    // headless: false,
+    headless: false,
   });
   try {
     const page = await browser.newPage();
