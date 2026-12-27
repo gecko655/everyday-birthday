@@ -30,7 +30,7 @@
     "typescript": "^7.0.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@types/luxon": "^3.7.6",
     "@types/node": "^26.6.12",
     "tsx": "4.23.16"
